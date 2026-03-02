@@ -1,0 +1,14 @@
+{
+  "name": "agentes-banco-iib-ace",
+  "version": "1.0.0",
+  "description": "Sistema de Agentes IA especializados en IBM IIB/ACE — Implementación Progresiva: Generación HUs, Arquitectura, Código, Pruebas, Documentación",
+  "main": "index.js",
+  "scripts": {
+    "generate-trace": "node .github/scripts/generate-trace.js --file ../output/trace-data-temp.json",
+    "validate": "node validate-comprehensive.js",
+    "health-check": "node scripts/health-check.js"
+  },
+  "dependencies": {
+    "js-yaml": "^4.1.1"
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Shared Findings",
+  "description": "Hallazgos compartidos entre agentes durante una sesión o proyecto",
+  
+  "type": "object",
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "project": { "type": "string" },
+        "last_updated": { "type": "string", "format": "date-time" },
+        "total_findings": { "type": "integer" }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "source_agent", "timestamp", "severity", "category", "title"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Identificador único del hallazgo"
+          },
+          "source_agent": {
+            "type": "string",
+            "description": "Agente que detectó el hallazgo"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Fecha y hora de detección"
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["critical", "high", "medium", "low", "info"],
+            "description": "Severidad del hallazgo"
+          },
+          "category": {
+            "type": "string",
+            "description": "Categoría del hallazgo (security, quality, performance, etc.)"
+          },
+          "title": {
+            "type": "string",
+            "description": "Título descriptivo del hallazgo"
+          },
+          "description": {
+            "type": "string",
+            "description": "Descripción detallada"
+          },
+          "location": {
+            "type": "object",
+            "properties": {
+              "file": { "type": "string" },
+              "line": { "type": "integer" },
+              "column": { "type": "integer" },
+              "snippet": { "type": "string" }
+            }
+          },
+          "recommendation": {
+            "type": "string",
+            "description": "Recomendación para resolver"
+          },
+          "references": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Referencias externas (CVE, OWASP, etc.)"
+          },
+          "related_findings": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "IDs de hallazgos relacionados"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["open", "in_progress", "resolved", "wont_fix", "false_positive"],
+            "default": "open"
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "by_severity": {
+          "type": "object",
+          "properties": {
+            "critical": { "type": "integer" },
+            "high": { "type": "integer" },
+            "medium": { "type": "integer" },
+            "low": { "type": "integer" },
+            "info": { "type": "integer" }
+          }
+        },
+        "by_category": {
+          "type": "object",
+          "additionalProperties": { "type": "integer" }
+        },
+        "by_agent": {
+          "type": "object",
+          "additionalProperties": { "type": "integer" }
+        }
+      }
+    }
+  }
+}

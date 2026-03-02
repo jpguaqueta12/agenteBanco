@@ -1,0 +1,1157 @@
+# 📋 Workflow Templates
+# Templates predefinidos para workflows dinámicos
+
+version: "1.0"
+updated: "2025-01-17"
+
+# =============================================================================
+# ANALYSIS WORKFLOWS
+# =============================================================================
+templates:
+  comprehensive-analysis:
+    name: "Análisis Integral"
+    description: "Análisis completo de una aplicación en todos sus aspectos"
+    type: hybrid
+    orchestrator: Orchestrator_Analisis
+    
+    phases:
+      - id: discovery
+        name: "Discovery"
+        order: 1
+        mode: parallel
+        agents:
+          - agent_id: Agent_Analisis_Monolito
+            required: true
+            skills: [architecture/monolith-analysis]
+          - agent_id: Agent_Analisis_BackEnd
+            required: true
+            skills: [backend/backend-analysis]
+          - agent_id: Agent_Analisis_Frontend
+            required: false
+            skills: [frontend/frontend-quality]
+          - agent_id: Agent_Analisis_Seguridad
+            required: true
+            skills: [security/security-analysis]
+        outputs: [inventario, dependencias, hallazgos]
+        timeout: 600
+        
+      - id: assessment
+        name: "Assessment"
+        order: 2
+        mode: sequential
+        depends_on: [discovery]
+        agents:
+          - agent_id: Agent_Assessment_Aplicaciones
+            required: true
+        outputs: [assessment_report, metrics, recommendations]
+        timeout: 300
+        
+    checkpoints:
+      - after: discovery
+        validations:
+          - "inventario is complete"
+          - "no critical errors"
+        on_failure: retry
+        
+    consolidation:
+      type: unified_report
+      format: markdown
+      path: "docs/analisis/reporte-{date}.md"
+
+  # ---------------------------------------------------------------------------
+  security-audit:
+    name: "Auditoría de Seguridad"
+    description: "Análisis exhaustivo de seguridad"
+    type: sequential
+    orchestrator: Orchestrator_Analisis
+    
+    phases:
+      - id: vulnerability-scan
+        name: "Escaneo de Vulnerabilidades"
+        order: 1
+        agents:
+          - agent_id: Agent_Analisis_Seguridad
+            skills: [security/vulnerability-scanning]
+        outputs: [vulnerabilities, cves]
+        
+      - id: code-security-review
+        name: "Revisión de Código"
+        order: 2
+        depends_on: [vulnerability-scan]
+        agents:
+          - agent_id: Agent_Analisis_Seguridad
+            skills: [security/code-security-review]
+        outputs: [security_findings]
+        
+      - id: remediation-plan
+        name: "Plan de Remediación"
+        order: 3
+        depends_on: [code-security-review]
+        agents:
+          - agent_id: Agent_Resolutor_Vulnerabilidades
+        outputs: [remediation_plan, priorities]
+
+  # ---------------------------------------------------------------------------
+  rca-investigation:
+    name: "Investigación RCA"
+    description: "Root Cause Analysis de incidentes"
+    type: sequential
+    orchestrator: Orchestrator_Analisis
+    
+    phases:
+      - id: incident-analysis
+        name: "Análisis de Incidente"
+        order: 1
+        agents:
+          - agent_id: Agent_Analisis_RCA
+            skills: [rca/incident-analysis]
+        outputs: [timeline, impact_assessment]
+        
+      - id: root-cause
+        name: "Identificación de Causa Raíz"
+        order: 2
+        depends_on: [incident-analysis]
+        agents:
+          - agent_id: Agent_Analisis_RCA
+            skills: [rca/five-whys, rca/fishbone]
+        outputs: [root_causes, contributing_factors]
+        
+      - id: prevention
+        name: "Plan de Prevención"
+        order: 3
+        depends_on: [root-cause]
+        agents:
+          - agent_id: Agent_Analisis_RCA
+        outputs: [prevention_plan, action_items]
+
+# =============================================================================
+# DEVELOPMENT WORKFLOWS
+# =============================================================================
+  feature-development:
+    name: "Desarrollo de Feature"
+    description: "Ciclo completo de desarrollo de una funcionalidad"
+    type: hybrid
+    orchestrator: Orchestrator_Desarrollo
+    
+    phases:
+      - id: design
+        name: "Diseño"
+        order: 1
+        mode: parallel
+        agents:
+          - agent_id: Agent_Arquitecto_Backend
+            required: true
+          - agent_id: Agent_Arquitecto_Frontend
+            required: false
+        outputs: [api_design, component_design, data_models]
+        
+      - id: implementation
+        name: "Implementación"
+        order: 2
+        mode: parallel
+        depends_on: [design]
+        agents:
+          - agent_id: Agent_Desarrollador_Backend
+            required: true
+          - agent_id: Agent_Desarrollador_Frontend
+            required: false
+        outputs: [backend_code, frontend_code, tests]
+        
+      - id: review
+        name: "Code Review"
+        order: 3
+        mode: sequential
+        depends_on: [implementation]
+        agents:
+          - agent_id: Agent_CodeReview
+            required: true
+        outputs: [review_comments, approved_code]
+        
+    checkpoints:
+      - after: design
+        validations:
+          - "api_design is valid"
+        on_failure: iterate
+      - after: implementation
+        validations:
+          - "tests pass"
+          - "coverage >= 80%"
+        on_failure: fix
+
+  # ---------------------------------------------------------------------------
+  api-development:
+    name: "Desarrollo de API"
+    description: "Diseño e implementación de API REST"
+    type: sequential
+    orchestrator: Orchestrator_Desarrollo
+    
+    phases:
+      - id: api-design
+        name: "Diseño de API"
+        order: 1
+        agents:
+          - agent_id: Agent_Arquitecto_Backend
+        outputs: [openapi_spec, data_models]
+        
+      - id: security-design
+        name: "Diseño de Seguridad"
+        order: 2
+        depends_on: [api-design]
+        agents:
+          - agent_id: Agent_Arquitecto_CiberSeguridad
+        outputs: [security_requirements, auth_design]
+        
+      - id: implementation
+        name: "Implementación"
+        order: 3
+        depends_on: [api-design, security-design]
+        agents:
+          - agent_id: Agent_Desarrollador_Backend
+        outputs: [api_code, tests]
+        
+      - id: review
+        name: "Review"
+        order: 4
+        depends_on: [implementation]
+        agents:
+          - agent_id: Agent_CodeReview
+
+# =============================================================================
+# QA WORKFLOWS
+# =============================================================================
+  full-qa-cycle:
+    name: "Ciclo QA Completo"
+    description: "Planificación y ejecución completa de QA"
+    type: hybrid
+    orchestrator: Orchestrator_QA
+    
+    phases:
+      - id: planning
+        name: "Planificación"
+        order: 1
+        agents:
+          - agent_id: Agent_QA_TestPlan
+            required: true
+        outputs: [test_plan, test_cases, coverage_requirements]
+        
+      - id: unit-testing
+        name: "Unit Testing"
+        order: 2
+        mode: parallel
+        depends_on: [planning]
+        agents:
+          - agent_id: Agent_QA_Backend
+          - agent_id: Agent_QA_Frontend
+        outputs: [unit_test_results, coverage_report]
+        
+      - id: integration-testing
+        name: "Integration Testing"
+        order: 3
+        depends_on: [unit-testing]
+        agents:
+          - agent_id: Agent_QA_Backend
+        outputs: [integration_results]
+        
+      - id: functional-testing
+        name: "Functional Testing"
+        order: 4
+        depends_on: [integration-testing]
+        agents:
+          - agent_id: Agent_QA_Funcional
+        outputs: [functional_results, defects]
+        
+      - id: automation
+        name: "Automatización"
+        order: 5
+        depends_on: [functional-testing]
+        agents:
+          - agent_id: Agent_QA_Automatizador
+        outputs: [automated_tests, ci_pipeline]
+        
+    quality_gates:
+      unit_test_coverage:
+        minimum: 80%
+      integration_pass_rate:
+        minimum: 95%
+      critical_defects:
+        maximum: 0
+
+  # ---------------------------------------------------------------------------
+  regression-testing:
+    name: "Testing de Regresión"
+    description: "Validación de regresión post-cambios"
+    type: parallel
+    orchestrator: Orchestrator_QA
+    
+    phases:
+      - id: regression
+        name: "Regression Tests"
+        order: 1
+        mode: parallel
+        agents:
+          - agent_id: Agent_QA_Backend
+          - agent_id: Agent_QA_Frontend
+        outputs: [regression_results]
+        
+      - id: validation
+        name: "Validación"
+        order: 2
+        depends_on: [regression]
+        agents:
+          - agent_id: Agent_QA_Funcional
+        outputs: [validation_report]
+
+# =============================================================================
+# MIGRATION WORKFLOWS
+# =============================================================================
+  monolith-to-microservices:
+    name: "Migración Monolito a Microservicios"
+    description: "Proceso completo de descomposición de monolito"
+    type: hybrid
+    orchestrator: Orchestrator_Migracion
+    
+    phases:
+      - id: discovery
+        name: "Discovery"
+        order: 1
+        mode: parallel
+        agents:
+          - agent_id: Agent_Analisis_Monolito
+            required: true
+          - agent_id: Agent_Analisis_BackEnd
+            required: true
+          - agent_id: Agent_Analisis_Seguridad
+            required: true
+        outputs: [inventario, bounded_contexts, dependencias]
+        
+      - id: planning
+        name: "Planificación"
+        order: 2
+        depends_on: [discovery]
+        agents:
+          - agent_id: Agent_Arquitecto_Aplicaciones
+            required: true
+        outputs: [target_architecture, migration_plan, adrs]
+        
+      - id: migration
+        name: "Migración"
+        order: 3
+        mode: parallel
+        depends_on: [planning]
+        agents:
+          - agent_id: Agent_Migracion_Backend
+            required: true
+          - agent_id: Agent_Migracion_Frontend
+            required: false
+        outputs: [migrated_services, migrated_ui]
+        
+      - id: remediation
+        name: "Remediación"
+        order: 4
+        mode: parallel
+        depends_on: [migration]
+        agents:
+          - agent_id: Agent_Resolutor_Deuda_Tecnica
+          - agent_id: Agent_Resolutor_Vulnerabilidades
+        outputs: [clean_code, security_fixes]
+        
+      - id: validation
+        name: "Validación"
+        order: 5
+        depends_on: [remediation]
+        handoff: Orchestrator_QA
+        outputs: [validation_report, parity_confirmation]
+        
+    checkpoints:
+      - after: discovery
+        validations:
+          - "bounded_contexts identified"
+          - "dependencies mapped"
+        on_failure: retry
+      - after: planning
+        validations:
+          - "architecture approved"
+          - "rollback plan exists"
+        on_failure: escalate
+      - after: migration
+        validations:
+          - "tests pass >= 90%"
+          - "no critical regressions"
+        on_failure: remediate
+
+  # ---------------------------------------------------------------------------
+  dotnet-modernization:
+    name: "Modernización .NET"
+    description: "Migración de .NET Framework a .NET 8+"
+    type: sequential
+    orchestrator: Orchestrator_Migracion
+    
+    phases:
+      - id: assessment
+        name: "Assessment"
+        order: 1
+        agents:
+          - agent_id: Agent_Analisis_NET
+        outputs: [compatibility_report, migration_paths]
+        
+      - id: planning
+        name: "Planificación"
+        order: 2
+        depends_on: [assessment]
+        agents:
+          - agent_id: Agent_Arquitecto_Aplicaciones
+        outputs: [migration_strategy, risk_assessment]
+        
+      - id: migration
+        name: "Migración"
+        order: 3
+        depends_on: [planning]
+        agents:
+          - agent_id: Agent_Migracion_NET
+        outputs: [migrated_code, updated_dependencies]
+        
+      - id: modernization
+        name: "Modernización"
+        order: 4
+        depends_on: [migration]
+        agents:
+          - agent_id: Agent_Resolutor_Deuda_Tecnica
+        outputs: [modern_patterns, clean_code]
+        
+      - id: validation
+        name: "Validación"
+        order: 5
+        depends_on: [modernization]
+        handoff: Orchestrator_QA
+
+  # ---------------------------------------------------------------------------
+  legacy-cobol-migration:
+    name: "Migración COBOL Legacy"
+    description: "Migración de sistemas COBOL mainframe"
+    type: sequential
+    orchestrator: Orchestrator_Migracion
+    
+    phases:
+      - id: inventory
+        name: "Inventario"
+        order: 1
+        agents:
+          - agent_id: Agent_Migracion_Cobol
+        outputs: [program_inventory, data_structures, business_rules]
+        
+      - id: analysis
+        name: "Análisis Funcional"
+        order: 2
+        mode: parallel
+        depends_on: [inventory]
+        agents:
+          - agent_id: Agent_Analisis_Funcional
+          - agent_id: Agent_Migracion_Cobol
+        outputs: [functional_spec, transformation_rules]
+        
+      - id: architecture
+        name: "Arquitectura Target"
+        order: 3
+        depends_on: [analysis]
+        agents:
+          - agent_id: Agent_Arquitecto_Aplicaciones
+        outputs: [target_architecture, data_migration_plan]
+        
+      - id: migration
+        name: "Migración"
+        order: 4
+        depends_on: [architecture]
+        agents:
+          - agent_id: Agent_Migracion_Cobol
+        outputs: [migrated_code, mapped_data]
+        
+      - id: validation
+        name: "Validación"
+        order: 5
+        depends_on: [migration]
+        agents:
+          - agent_id: Agent_QA_Funcional
+        outputs: [functional_parity_report]
+
+# =============================================================================
+# RESOLUTION WORKFLOWS
+# =============================================================================
+  tech-debt-resolution:
+    name: "Resolución de Deuda Técnica"
+    description: "Proceso sistemático de reducción de deuda técnica"
+    type: sequential
+    
+    phases:
+      - id: assessment
+        name: "Assessment"
+        order: 1
+        agents:
+          - agent_id: Agent_Assessment_Aplicaciones
+        outputs: [debt_inventory, prioritization]
+        
+      - id: resolution
+        name: "Resolución"
+        order: 2
+        depends_on: [assessment]
+        agents:
+          - agent_id: Agent_Resolutor_Deuda_Tecnica
+        outputs: [refactored_code, improvements]
+        
+      - id: validation
+        name: "Validación"
+        order: 3
+        depends_on: [resolution]
+        agents:
+          - agent_id: Agent_CodeReview
+        outputs: [review_approval]
+
+  # ---------------------------------------------------------------------------
+  vulnerability-remediation:
+    name: "Remediación de Vulnerabilidades"
+    description: "Proceso de corrección de vulnerabilidades de seguridad"
+    type: sequential
+    
+    phases:
+      - id: assessment
+        name: "Assessment"
+        order: 1
+        agents:
+          - agent_id: Agent_Analisis_Seguridad
+        outputs: [vulnerability_report, priorities]
+        
+      - id: remediation
+        name: "Remediación"
+        order: 2
+        depends_on: [assessment]
+        agents:
+          - agent_id: Agent_Resolutor_Vulnerabilidades
+        outputs: [fixes, patches]
+        
+      - id: verification
+        name: "Verificación"
+        order: 3
+        depends_on: [remediation]
+        agents:
+          - agent_id: Agent_Analisis_Seguridad
+        outputs: [verification_report]
+
+# =============================================================================
+# DATA WORKFLOWS
+# =============================================================================
+  data-architecture-design:
+    name: "Diseño de Arquitectura de Datos"
+    description: "Diseño completo de arquitectura de datos empresarial"
+    type: sequential
+    orchestrator: Orchestrator_Datos
+    
+    phases:
+      - id: discovery
+        name: "Discovery"
+        order: 1
+        agents:
+          - agent_id: Agent_Arquitecto_Datos
+            required: true
+        outputs: [data_sources_inventory, current_state_assessment]
+        
+      - id: design
+        name: "Diseño de Arquitectura"
+        order: 2
+        depends_on: [discovery]
+        agents:
+          - agent_id: Agent_Arquitecto_Datos
+        outputs: [architecture_design, technology_selection, governance_framework]
+        
+      - id: implementation-plan
+        name: "Plan de Implementación"
+        order: 3
+        depends_on: [design]
+        agents:
+          - agent_id: Agent_Arquitecto_Datos
+        outputs: [implementation_roadmap, milestones]
+
+  # ---------------------------------------------------------------------------
+  data-pipeline:
+    name: "Pipeline de Datos"
+    description: "Diseño e implementación de pipeline ETL/ELT"
+    type: hybrid
+    orchestrator: Orchestrator_Datos
+    
+    phases:
+      - id: requirements
+        name: "Análisis de Requerimientos"
+        order: 1
+        agents:
+          - agent_id: Agent_Arquitecto_Datos
+        outputs: [data_requirements, source_analysis]
+        
+      - id: design
+        name: "Diseño de Pipeline"
+        order: 2
+        depends_on: [requirements]
+        mode: parallel
+        agents:
+          - agent_id: Agent_Arquitecto_Datos
+            required: true
+          - agent_id: Agent_Desarrollador_BD
+            required: true
+        outputs: [pipeline_design, schema_design]
+        
+      - id: implementation
+        name: "Implementación"
+        order: 3
+        depends_on: [design]
+        agents:
+          - agent_id: Agent_Desarrollador_BD
+        outputs: [etl_code, stored_procedures, tests]
+        
+      - id: validation
+        name: "Validación"
+        order: 4
+        depends_on: [implementation]
+        agents:
+          - agent_id: Agent_Analista_Datos
+        outputs: [data_quality_report, validation_results]
+
+  # ---------------------------------------------------------------------------
+  analytics-dashboard:
+    name: "Dashboard Analítico"
+    description: "Análisis de datos y creación de dashboard"
+    type: sequential
+    orchestrator: Orchestrator_Datos
+    
+    phases:
+      - id: data-exploration
+        name: "Exploración de Datos"
+        order: 1
+        agents:
+          - agent_id: Agent_Analista_Datos
+        outputs: [eda_report, data_profile]
+        
+      - id: analysis
+        name: "Análisis Estadístico"
+        order: 2
+        depends_on: [data-exploration]
+        agents:
+          - agent_id: Agent_Analista_Datos
+        outputs: [statistical_analysis, insights]
+        
+      - id: visualization
+        name: "Visualización"
+        order: 3
+        depends_on: [analysis]
+        agents:
+          - agent_id: Agent_Analista_Datos
+        outputs: [dashboard, visualizations, kpis]
+
+  # ---------------------------------------------------------------------------
+  # FIGMA-TO-FRONTEND WORKFLOW
+  # ---------------------------------------------------------------------------
+  figma-to-frontend:
+    name: "Figma a Frontend (React/Next.js)"
+    description: "Pipeline completo para convertir diseños Figma en código frontend de producción con calidad >95%"
+    type: sequential
+    orchestrator: Orchestrator_Desarrollo
+    quality_threshold: 0.95
+    
+    prerequisites:
+      - "URL de archivo Figma válida"
+      - "Acceso MCP a com.figma.mcp/mcp configurado"
+      - "Framework objetivo: React (Next.js) + Tailwind CSS + TypeScript"
+
+    phases:
+      - id: figma-extraction
+        name: "Extracción y Análisis de Diseño"
+        order: 1
+        mode: sequential
+        domain: architecture
+        agents:
+          - agent_id: Agent_Arquitecto_Frontend
+            required: true
+            skills: [frontend/figma-to-code]
+        actions:
+          - "Extraer estructura del archivo Figma via MCP (get_file, get_file_component_sets, get_file_styles)"
+          - "Identificar componentes, variantes y frames principales"
+          - "Mapear constraint system y auto-layout a CSS equivalentes"
+          - "Generar inventario de componentes con metadata"
+        outputs: [figma_structure, component_inventory, design_constraints]
+        timeout: 300
+
+      - id: design-system
+        name: "Generación de Design System"
+        order: 2
+        mode: sequential
+        domain: architecture
+        depends_on: [figma-extraction]
+        agents:
+          - agent_id: Agent_Arquitecto_Frontend
+            required: true
+            skills: [frontend/design-system]
+        actions:
+          - "Extraer design tokens: colores, tipografía, spacing, borders, shadows"
+          - "Generar CSS custom properties y tailwind.config.ts"
+          - "Crear base components con TypeScript interfaces"
+          - "Configurar dark mode si aplica"
+        outputs: [design_tokens, tailwind_config, base_components, css_variables]
+        timeout: 300
+
+      - id: component-generation
+        name: "Generación de Componentes React"
+        order: 3
+        mode: parallel
+        domain: development
+        depends_on: [design-system]
+        agents:
+          - agent_id: Agent_Desarrollador_Frontend
+            required: true
+            skills: [frontend/component-architecture, frontend/figma-to-code]
+          - agent_id: Agent_Arquitecto_Frontend
+            required: false
+            skills: [frontend/component-architecture]
+        actions:
+          - "Mapear jerarquía Figma a Atomic Design (atoms → molecules → organisms → templates → pages)"
+          - "Generar componentes React con TypeScript + forwardRef + Tailwind"
+          - "Implementar Compound Components para elementos complejos"
+          - "Mapear variantes Figma a props discriminadas"
+          - "Crear interfaces TypeScript para cada componente"
+        outputs: [react_components, typescript_interfaces, component_hierarchy]
+        timeout: 600
+
+      - id: responsive-accessibility
+        name: "Responsive Design y Accesibilidad"
+        order: 4
+        mode: parallel
+        domain: development
+        depends_on: [component-generation]
+        agents:
+          - agent_id: Agent_Desarrollador_Frontend
+            required: true
+            skills: [frontend/figma-to-code]
+        actions:
+          - "Implementar breakpoints responsive (mobile-first)"
+          - "Validar WCAG 2.1 AA: contraste, roles ARIA, navegación por teclado"
+          - "Verificar semántica HTML correcta"
+          - "Aplicar focus-visible y focus-within patterns"
+          - "Validar ratio de contraste de colores del design system"
+        outputs: [responsive_layouts, accessibility_report, wcag_compliance]
+        timeout: 300
+
+      - id: testing-quality
+        name: "Testing y Validación de Calidad"
+        order: 5
+        mode: sequential
+        domain: testing
+        depends_on: [responsive-accessibility]
+        agents:
+          - agent_id: Agent_Desarrollador_Frontend
+            required: true
+        actions:
+          - "Generar tests unitarios con Vitest + Testing Library"
+          - "Crear stories de Storybook para cada componente"
+          - "Validar fidelidad visual vs diseño Figma original"
+          - "Verificar performance: bundle size, render time, Core Web Vitals"
+          - "Ejecutar checklist de calidad frontend (design tokens, responsive, a11y, tipos)"
+        outputs: [test_suite, storybook_stories, quality_report, performance_metrics]
+        timeout: 300
+
+    checkpoints:
+      - after: figma-extraction
+        validations:
+          - "component_inventory contains at least 1 component"
+          - "design_constraints extracted successfully"
+        on_failure: retry
+
+      - after: design-system
+        validations:
+          - "design_tokens include colors, typography, spacing"
+          - "tailwind_config is valid"
+        on_failure: retry
+
+      - after: component-generation
+        validations:
+          - "all components have TypeScript interfaces"
+          - "component hierarchy follows Atomic Design"
+        on_failure: retry
+
+      - after: testing-quality
+        validations:
+          - "quality_score >= 0.95"
+          - "wcag_compliance is AA or higher"
+          - "all components have tests"
+        on_failure: refine
+
+    consolidation:
+      type: unified_report
+      format: markdown
+      path: "docs/frontend/figma-to-frontend-{date}.md"
+      sections:
+        - design_system_summary
+        - component_catalog
+        - accessibility_report
+        - test_coverage
+        - quality_metrics
+
+# =============================================================================
+# BACKEND API DEVELOPMENT WORKFLOWS
+# =============================================================================
+  backend-api-development:
+    name: "Desarrollo de API Backend"
+    description: "Desarrollo completo de API REST/GraphQL: análisis, diseño, implementación, testing"
+    type: hybrid
+    orchestrator: Orchestrator_Desarrollo
+
+    phases:
+      - id: api-analysis
+        name: "Análisis de API"
+        order: 1
+        mode: parallel
+        agents:
+          - agent_id: Agent_Analisis_BackEnd
+            required: true
+            skills: [backend/api-design, backend/clean-architecture]
+          - agent_id: Agent_Analisis_Funcional
+            required: true
+            skills: [architecture/microservices-design]
+        outputs: [api_contracts, domain_model, endpoints_spec]
+        timeout: 300
+
+      - id: api-design
+        name: "Diseño de API"
+        order: 2
+        mode: sequential
+        depends_on: [api-analysis]
+        agents:
+          - agent_id: Agent_Arquitecto_Backend
+            required: true
+            skills: [backend/api-design, architecture/hexagonal-architecture, backend/event-driven]
+        outputs: [openapi_spec, architecture_decision_records, data_model]
+        timeout: 300
+
+      - id: api-implementation
+        name: "Implementación"
+        order: 3
+        mode: parallel
+        depends_on: [api-design]
+        agents:
+          - agent_id: Agent_Desarrollador_Backend
+            required: true
+            skills: [backend/nodejs, backend/error-handling, backend/cqrs-patterns]
+          - agent_id: Agent_Desarrollador_BD
+            required: false
+            skills: [database/schema-design, database/stored-procedures, database/index-strategies]
+        outputs: [source_code, migrations, dockerfile]
+        timeout: 600
+
+      - id: api-testing
+        name: "Testing de API"
+        order: 4
+        mode: parallel
+        depends_on: [api-implementation]
+        agents:
+          - agent_id: Agent_QA_Backend
+            required: true
+            skills: [testing/api-testing, testing/unit-testing, testing/mocking-patterns]
+          - agent_id: Agent_QA_Automatizador
+            required: false
+            skills: [testing/performance-testing]
+        outputs: [test_suite, coverage_report, performance_benchmarks]
+        timeout: 300
+
+    checkpoints:
+      - after: api-design
+        validate: [openapi_spec]
+        condition: "spec_complete"
+      - after: api-testing
+        validate: [coverage_report]
+        condition: "coverage >= 80%"
+        on_failure: refine
+
+    consolidation:
+      type: code_artifacts
+      format: markdown
+      path: "docs/backend/api-development-{date}.md"
+      sections:
+        - api_contract_summary
+        - architecture_decisions
+        - implementation_details
+        - test_coverage
+        - deployment_instructions
+
+# =============================================================================
+# DATABASE DEVELOPMENT WORKFLOWS
+# =============================================================================
+  database-development:
+    name: "Desarrollo de Base de Datos"
+    description: "Diseño e implementación de esquemas, stored procedures, índices y migraciones"
+    type: hybrid
+    orchestrator: Orchestrator_Datos
+
+    phases:
+      - id: data-analysis
+        name: "Análisis de Datos"
+        order: 1
+        mode: parallel
+        agents:
+          - agent_id: Agent_Arquitecto_Datos
+            required: true
+            skills: [database/schema-design, database/nosql-patterns]
+          - agent_id: Agent_Analista_Datos
+            required: false
+            skills: [database/data-migration]
+        outputs: [data_model, entity_relationships, access_patterns]
+        timeout: 300
+
+      - id: schema-design
+        name: "Diseño de Esquema"
+        order: 2
+        mode: sequential
+        depends_on: [data-analysis]
+        agents:
+          - agent_id: Agent_Arquitecto_Datos
+            required: true
+            skills: [database/schema-design, database/index-strategies]
+        outputs: [ddl_scripts, index_plan, constraints_spec]
+        timeout: 300
+        success_criteria: "Esquema normalizado en 3NF con índices definidos"
+
+      - id: logic-implementation
+        name: "Lógica de Negocio DB"
+        order: 3
+        mode: parallel
+        depends_on: [schema-design]
+        agents:
+          - agent_id: Agent_Desarrollador_BD
+            required: true
+            skills: [database/stored-procedures, database/sql-optimization]
+        outputs: [stored_procedures, functions, triggers, migration_scripts]
+        timeout: 600
+
+      - id: data-testing
+        name: "Testing de Datos"
+        order: 4
+        mode: sequential
+        depends_on: [logic-implementation]
+        agents:
+          - agent_id: Agent_QA_Backend
+            required: true
+            skills: [testing/api-testing, testing/unit-testing]
+        outputs: [test_scripts, data_quality_report]
+        timeout: 300
+
+    checkpoints:
+      - after: schema-design
+        validate: [ddl_scripts]
+        condition: "all_tables_3nf"
+      - after: logic-implementation
+        validate: [stored_procedures]
+        condition: "all_sp_with_error_handling"
+        on_failure: refine
+
+    consolidation:
+      type: data_artifacts
+      format: markdown
+      path: "docs/database/db-development-{date}.md"
+      sections:
+        - schema_overview
+        - er_diagram
+        - index_strategy
+        - stored_procedures_catalog
+        - migration_plan
+        - test_results
+
+# =============================================================================
+# ARCHITECTURE REVIEW WORKFLOWS
+# =============================================================================
+  architecture-review:
+    name: "Revisión de Arquitectura"
+    description: "Revisión completa de arquitectura: evaluación, decisiones, diagramas C4, NFRs"
+    type: hybrid
+    orchestrator: Orchestrator_Diseño
+
+    phases:
+      - id: arch-assessment
+        name: "Assessment Arquitectónico"
+        order: 1
+        mode: parallel
+        agents:
+          - agent_id: Agent_Arquitecto_Aplicaciones
+            required: true
+            skills: [architecture/microservices-design, architecture/hexagonal-architecture]
+          - agent_id: Agent_Analisis_BackEnd
+            required: true
+            skills: [backend/api-design, backend/clean-architecture]
+          - agent_id: Agent_Analisis_Seguridad
+            required: false
+            skills: [security/owasp-top10-validation]
+        outputs: [architecture_assessment, security_findings, component_analysis]
+        timeout: 300
+
+      - id: arch-design
+        name: "Diseño Arquitectónico"
+        order: 2
+        mode: sequential
+        depends_on: [arch-assessment]
+        agents:
+          - agent_id: Agent_Arquitecto_Aplicaciones
+            required: true
+            skills: [architecture/c4-diagrams, architecture/event-driven, architecture/microservices-design]
+        outputs: [c4_diagrams, adrs, component_model, deployment_model]
+        timeout: 300
+        success_criteria: "Diagramas C4 completos (Context, Container, Component) con ADRs"
+
+      - id: arch-validation
+        name: "Validación"
+        order: 3
+        mode: parallel
+        depends_on: [arch-design]
+        agents:
+          - agent_id: Agent_Arquitecto_Backend
+            required: true
+            skills: [architecture/hexagonal-architecture]
+          - agent_id: Agent_QA_TestPlan
+            required: false
+            skills: [testing/test-strategy]
+        outputs: [validation_report, testing_strategy, nfr_compliance]
+        timeout: 300
+
+    checkpoints:
+      - after: arch-design
+        validate: [c4_diagrams, adrs]
+        condition: "c4_complete_and_adrs_documented"
+        on_failure: refine
+
+    consolidation:
+      type: architecture_artifacts
+      format: markdown
+      path: "docs/architecture/arch-review-{date}.md"
+      sections:
+        - executive_summary
+        - c4_diagrams
+        - architecture_decisions
+        - trade_offs_analysis
+        - nfr_compliance
+        - recommendations
+
+# =============================================================================
+# COMPLETE TESTING SUITE WORKFLOWS
+# =============================================================================
+  complete-testing-suite:
+    name: "Suite Completa de Testing"
+    description: "Suite completa: unit tests, API tests, E2E tests, performance tests, security tests"
+    type: hybrid
+    orchestrator: Orchestrator_QA
+
+    phases:
+      - id: test-planning
+        name: "Planificación de Tests"
+        order: 1
+        mode: sequential
+        agents:
+          - agent_id: Agent_QA_TestPlan
+            required: true
+            skills: [testing/test-strategy]
+        outputs: [test_plan, test_matrix, coverage_targets]
+        timeout: 300
+
+      - id: unit-tests
+        name: "Tests Unitarios"
+        order: 2
+        mode: parallel
+        depends_on: [test-planning]
+        agents:
+          - agent_id: Agent_QA_Backend
+            required: true
+            skills: [testing/unit-testing, testing/mocking-patterns]
+          - agent_id: Agent_QA_Frontend
+            required: false
+            skills: [testing/unit-testing, testing/mocking-patterns]
+        outputs: [unit_test_suite, unit_coverage_report]
+        timeout: 600
+        success_criteria: "Cobertura unitaria >= 80%"
+
+      - id: api-tests
+        name: "Tests de API"
+        order: 3
+        mode: parallel
+        depends_on: [test-planning]
+        agents:
+          - agent_id: Agent_QA_Backend
+            required: true
+            skills: [testing/api-testing]
+          - agent_id: Agent_QA_Automatizador
+            required: false
+            skills: [testing/api-testing]
+        outputs: [api_test_suite, contract_tests, api_coverage]
+        timeout: 300
+
+      - id: e2e-tests
+        name: "Tests End-to-End"
+        order: 4
+        mode: sequential
+        depends_on: [unit-tests, api-tests]
+        agents:
+          - agent_id: Agent_QA_Funcional
+            required: true
+            skills: [testing/e2e-testing]
+          - agent_id: Agent_QA_Frontend
+            required: false
+            skills: [testing/e2e-testing]
+        outputs: [e2e_test_suite, e2e_report]
+        timeout: 600
+
+      - id: performance-tests
+        name: "Tests de Performance"
+        order: 5
+        mode: sequential
+        depends_on: [api-tests]
+        agents:
+          - agent_id: Agent_QA_Automatizador
+            required: true
+            skills: [testing/performance-testing]
+        outputs: [performance_report, load_test_results, benchmarks]
+        timeout: 600
+        success_criteria: "P95 < 500ms, error rate < 1%"
+
+    checkpoints:
+      - after: unit-tests
+        validate: [unit_coverage_report]
+        condition: "coverage >= 80%"
+        on_failure: refine
+      - after: performance-tests
+        validate: [performance_report]
+        condition: "p95 < 500ms"
+        on_failure: refine
+
+    consolidation:
+      type: test_suite
+      format: markdown
+      path: "docs/testing/testing-suite-{date}.md"
+      sections:
+        - test_plan_summary
+        - unit_test_coverage
+        - api_test_results
+        - e2e_test_results
+        - performance_benchmarks
+        - security_findings
+        - recommendations
+
+# =============================================================================
+# WORKFLOW DEFAULTS
+# =============================================================================
+defaults:
+  timeout:
+    phase: 300        # 5 minutes
+    workflow: 3600    # 1 hour
+    
+  retry_policy:
+    max_attempts: 3
+    backoff: exponential
+    initial_delay: 5
+    
+  checkpoints:
+    validate_outputs: true
+    log_progress: true
+    
+  consolidation:
+    format: markdown
+    include_metrics: true
+    include_recommendations: true

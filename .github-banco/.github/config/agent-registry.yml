@@ -1,0 +1,343 @@
+# 🤖 Agent Registry — IBM IIB / ACE (Banco)
+# Registro centralizado de agentes para el proyecto IIB/ACE
+# Implementa el flujo: Generación HUs → Análisis → Arquitectura → Código → Pruebas → Documentación
+
+version: "1.0"
+updated: "2026-03-02"
+domain: "IBM IIB / ACE"
+
+# =============================================================================
+# AGENTIC MODE (Entry Point)
+# =============================================================================
+agentic_mode:
+  id: Agentic_Mode_IIB_ACE
+  name: "Agentic Mode IIB/ACE"
+  type: meta-orchestrator
+  path: agents/Agentic_Mode.agent.md
+  description: "Punto de entrada para implementación progresiva de flujos IIB/ACE"
+  capabilities:
+    - hu_generation
+    - artifact_analysis
+    - architecture_diagrams
+    - code_generation
+    - test_design
+    - unit_testing
+    - documentation
+    - full_sdlc
+  triggers:
+    - "iib"
+    - "ace"
+    - "integration bus"
+    - "app connect enterprise"
+    - "msgflow"
+    - "flujo integración"
+    - "ciclo completo iib"
+    - "generar hu iib"
+    - "implementar flujo iib"
+  orchestrates:
+    - Orchestrator_IIB_ACE
+
+# =============================================================================
+# META AGENTS
+# =============================================================================
+meta_agents:
+  - id: Agent_Task_Analyzer
+    name: "Task Analyzer"
+    type: meta-agent
+    path: .github/agents/meta/Agent_Task_Analyzer.agent.md
+    skills:
+      - core/universal-principles
+      - core/anti-hallucination
+      - orchestration/dynamic-workflow
+
+  - id: Agent_Workflow_Composer
+    name: "Workflow Composer"
+    type: meta-agent
+    path: .github/agents/meta/Agent_Workflow_Composer.agent.md
+    skills:
+      - core/universal-principles
+      - orchestration/dynamic-workflow
+      - orchestration/workflow-standard
+
+# =============================================================================
+# ORCHESTRATORS
+# =============================================================================
+orchestrators:
+  - id: Orchestrator_IIB_ACE
+    name: "Orchestrator IIB/ACE"
+    type: orchestrator
+    path: .github/agents/orchestrators/Orchestrator_IIB_ACE.agent.md
+    aliases:
+      - iib-integration-analyzer
+      - ace-flow-documenter
+      - integration-bus-orchestrator
+    domain: integration
+    pattern: hierarchical
+    agents:
+      - Agent_GeneradorHU_IIB_ACE
+      - Agent_Analisis_IIB_ACE
+      - Agent_Arquitecto_IIB_ACE
+      - Agent_Desarrollador_IIB_ACE
+      - Agent_QA_IIB_ACE
+      - Agent_Documentador_IIB_ACE
+    triggers:
+      - "iib"
+      - "ace"
+      - "integration bus"
+      - "app connect enterprise"
+      - "msgflow"
+      - "esql"
+      - "generar hu"
+      - "documentar flujo"
+      - "análisis iib"
+      - "implementar flujo iib"
+      - "pruebas iib"
+      - "deploy iib"
+      - "bar file"
+      - "logs iib"
+      - "rca iib"
+      - "fan out iib"
+      - "ciclo completo"
+    consolidation: sdlc_artifacts
+
+# =============================================================================
+# SPECIALIST AGENTS — FLUJO PROGRESIVO IIB/ACE
+# =============================================================================
+# Flujo: Generación HUs → Análisis → Arquitectura → Código → Pruebas → Documentación
+
+integration:
+  description: "Agentes para implementación progresiva de flujos IBM IIB/ACE"
+
+  agents:
+    # -------------------------------------------------------------------------
+    # FASE 0: Generación Automática de HUs
+    # -------------------------------------------------------------------------
+    - id: Agent_GeneradorHU_IIB_ACE
+      name: "Generador de HUs IIB/ACE"
+      phase: "Generación Automática de HUs"
+      path: .github/agents/specialists/Agent_GeneradorHU_IIB_ACE.agent.md
+      triggers:
+        - "generar hu"
+        - "historias de usuario iib"
+        - "backlog iib"
+        - "user story iib"
+        - "crear hus"
+        - "generar historias"
+      skills:
+        - integration/iib-ace-flow-analysis
+        - integration/iib-ace-esql
+        - integration/iib-ace-mq-soap
+        - integration/iib-ace-http-rest
+        - integration/iib-ace-documentation
+      bundles: [bundles/core-foundation]
+      execution_mode: inline
+      parent_orchestrator: Orchestrator_IIB_ACE
+      output: [hu_backlog, acceptance_criteria, story_points]
+
+    # -------------------------------------------------------------------------
+    # FASE 1: Análisis (insumo para las fases siguientes)
+    # -------------------------------------------------------------------------
+    - id: Agent_Analisis_IIB_ACE
+      name: "Analista IIB/ACE"
+      phase: "Análisis de Artefactos"
+      path: .github/agents/specialists/Agent_Analisis_IIB_ACE.agent.md
+      triggers:
+        - "msgflow"
+        - "esql"
+        - "subflow"
+        - "mqinput"
+        - "mqoutput"
+        - "soapinput"
+        - "compute node"
+        - "iib artifacts"
+        - "ace artifacts"
+        - "logs iib"
+        - "exceptionlist"
+        - "fan out iib"
+      skills:
+        - integration/iib-ace-flow-analysis
+        - integration/iib-ace-esql
+        - integration/iib-ace-mq-soap
+        - integration/iib-ace-http-rest
+        - integration/iib-ace-observability
+        - integration/iib-ace-parallel-processing
+      bundles: [bundles/core-foundation]
+      execution_mode: inline
+      parent_orchestrator: Orchestrator_IIB_ACE
+      output: [artifact_inventory, node_map, connection_graph, esql_structure]
+
+    # -------------------------------------------------------------------------
+    # FASE 2: Generación de Diagramas de Arquitectura
+    # -------------------------------------------------------------------------
+    - id: Agent_Arquitecto_IIB_ACE
+      name: "Arquitecto IIB/ACE"
+      phase: "Generación de Diagramas de Arquitectura"
+      path: .github/agents/specialists/Agent_Arquitecto_IIB_ACE.agent.md
+      triggers:
+        - "arquitectura integración"
+        - "patrones iib"
+        - "resiliencia mq"
+        - "timeout retry"
+        - "backout"
+        - "acoplamiento flujos"
+        - "scatter gather iib"
+        - "monitoreo iib"
+        - "diagrama arquitectura"
+      skills:
+        - integration/iib-ace-flow-analysis
+        - integration/iib-ace-mq-soap
+        - integration/iib-ace-http-rest
+        - integration/iib-ace-observability
+        - integration/iib-ace-parallel-processing
+      bundles: [bundles/core-foundation]
+      execution_mode: inline
+      parent_orchestrator: Orchestrator_IIB_ACE
+      output: [integration_patterns, resilience_strategy, architecture_diagrams, audit_monitoring_map]
+
+    # -------------------------------------------------------------------------
+    # FASE 3: Generación de Código
+    # -------------------------------------------------------------------------
+    - id: Agent_Desarrollador_IIB_ACE
+      name: "Desarrollador IIB/ACE"
+      phase: "Generación de Código"
+      path: .github/agents/specialists/Agent_Desarrollador_IIB_ACE.agent.md
+      triggers:
+        - "implementar flujo iib"
+        - "desarrollar iib"
+        - "esql compute"
+        - "error handling iib"
+        - "httprequest iib"
+        - "subflow auditoria"
+        - "override iib"
+        - "fan out iib"
+        - "implementar parallel iib"
+        - "generar código"
+      skills:
+        - integration/iib-ace-esql
+        - integration/iib-ace-http-rest
+        - integration/iib-ace-mq-soap
+        - integration/iib-ace-json
+        - integration/iib-ace-mapping
+        - integration/iib-ace-deploy
+        - integration/iib-ace-flow-analysis
+        - integration/iib-ace-observability
+        - integration/iib-ace-parallel-processing
+      bundles: [bundles/core-foundation]
+      execution_mode: inline
+      parent_orchestrator: Orchestrator_IIB_ACE
+      output: [msgflow_structure, esql_modules_code, error_handling_impl, external_variables, override_files]
+
+    # -------------------------------------------------------------------------
+    # FASE 4: Diseño de Pruebas + Pruebas Unitarias
+    # -------------------------------------------------------------------------
+    - id: Agent_QA_IIB_ACE
+      name: "QA IIB/ACE"
+      phase: "Diseño de Pruebas / Pruebas Unitarias"
+      path: .github/agents/specialists/Agent_QA_IIB_ACE.agent.md
+      triggers:
+        - "pruebas iib"
+        - "testing ace"
+        - "flow exerciser"
+        - "casos de prueba iib"
+        - "postman iib"
+        - "smoke test iib"
+        - "validar flujo iib"
+        - "pruebas unitarias"
+        - "diseño de pruebas"
+      skills:
+        - integration/iib-ace-flow-analysis
+        - integration/iib-ace-http-rest
+        - integration/iib-ace-mq-soap
+        - integration/iib-ace-json
+        - integration/iib-ace-esql
+        - integration/iib-ace-observability
+        - integration/iib-ace-parallel-processing
+      bundles: [bundles/core-foundation]
+      execution_mode: inline
+      parent_orchestrator: Orchestrator_IIB_ACE
+      output: [test_plan, test_cases, test_messages, execution_guide, smoke_tests]
+
+    # -------------------------------------------------------------------------
+    # FASE 5: Documentación
+    # -------------------------------------------------------------------------
+    - id: Agent_Documentador_IIB_ACE
+      name: "Documentador IIB/ACE"
+      phase: "Documentación"
+      path: .github/agents/specialists/Agent_Documentador_IIB_ACE.agent.md
+      triggers:
+        - "documentación iib"
+        - "documentar flujo"
+        - "audit ready iib"
+        - "transferencia conocimiento iib"
+        - "14 secciones"
+        - "documentar logs iib"
+      skills:
+        - integration/iib-ace-documentation
+        - integration/iib-ace-flow-analysis
+        - integration/iib-ace-esql
+        - integration/iib-ace-mq-soap
+        - integration/iib-ace-http-rest
+        - integration/iib-ace-observability
+        - integration/iib-ace-parallel-processing
+      bundles: [bundles/core-foundation]
+      execution_mode: inline
+      parent_orchestrator: Orchestrator_IIB_ACE
+      output: [technical_documentation_md, variable_table, flow_inventory_table]
+
+# =============================================================================
+# WORKFLOW — FLUJO PROGRESIVO
+# =============================================================================
+workflows:
+  full_sdlc:
+    name: "Implementación Progresiva de Agentes IIB/ACE"
+    description: "Flujo completo: HUs → Análisis → Arquitectura → Código → Pruebas → Documentación"
+    phases:
+      - name: "Generación Automática de HUs"
+        agent: Agent_GeneradorHU_IIB_ACE
+        optional: true
+      - name: "Análisis de Artefactos"
+        agent: Agent_Analisis_IIB_ACE
+        depends_on: [hu_generation]
+      - name: "Generación de Diagramas de Arquitectura"
+        agent: Agent_Arquitecto_IIB_ACE
+        depends_on: [artifact_analysis]
+      - name: "Generación de Código"
+        agent: Agent_Desarrollador_IIB_ACE
+        depends_on: [architecture_analysis]
+      - name: "Diseño de Pruebas + Pruebas Unitarias"
+        agent: Agent_QA_IIB_ACE
+        depends_on: [implementation]
+      - name: "Documentación"
+        agent: Agent_Documentador_IIB_ACE
+        depends_on: [artifact_analysis, architecture_analysis]
+
+# =============================================================================
+# SELECTION RULES
+# =============================================================================
+selection_rules:
+  orchestrator_priority:
+    integration: Orchestrator_IIB_ACE
+
+  strategy_selection:
+    single_agent:
+      conditions:
+        - single_phase_request
+        - explicit_agent_mention
+    orchestrated:
+      conditions:
+        - multi_phase_request
+        - full_sdlc_request
+
+# =============================================================================
+# DEFAULT SKILLS
+# =============================================================================
+default_skills:
+  all_agents:
+    - core/universal-principles
+    - core/anti-hallucination
+    - core/tool-optimization
+
+  orchestrators:
+    - orchestration/agent-coordination
+    - orchestration/result-aggregation
+    - orchestration/workflow-standard

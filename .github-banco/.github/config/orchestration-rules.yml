@@ -1,0 +1,895 @@
+# 🎭 Orchestration Rules
+# Reglas de orquestación para coordinación de agentes
+
+version: "1.0"
+updated: "2025-01-17"
+
+# =============================================================================
+# TASK CLASSIFICATION RULES
+# =============================================================================
+classification:
+  # Umbrales de complejidad
+  complexity_thresholds:
+    low: 0.3      # Single agent
+    medium: 0.6   # Multi-agent parallel
+    high: 0.8     # Orchestrated multi-agent
+
+  # Factores de complejidad y sus pesos
+  complexity_factors:
+    domain_count:
+      weight: 0.25
+      scoring:
+        1: 0.1
+        2: 0.4
+        3: 0.7
+        4+: 1.0
+        
+    dependency_depth:
+      weight: 0.25
+      scoring:
+        none: 0.0
+        shallow: 0.3
+        medium: 0.6
+        deep: 1.0
+        
+    scope_size:
+      weight: 0.20
+      scoring:
+        single_file: 0.1
+        single_module: 0.3
+        multiple_modules: 0.6
+        entire_application: 1.0
+        
+    technology_mix:
+      weight: 0.15
+      scoring:
+        single_tech: 0.1
+        same_stack: 0.3
+        mixed_stack: 0.7
+        heterogeneous: 1.0
+        
+    risk_level:
+      weight: 0.15
+      scoring:
+        low: 0.1
+        medium: 0.4
+        high: 0.7
+        critical: 1.0
+
+  # Mapeo de estrategia basado en complejidad
+  strategy_mapping:
+    low:
+      strategy: single_agent
+      orchestrator: null
+      parallelism: none
+      
+    medium:
+      strategy: multi_agent_parallel
+      orchestrator: optional
+      parallelism: full
+      
+    high:
+      strategy: orchestrated_multi_agent
+      orchestrator: required
+      parallelism: phased
+
+# =============================================================================
+# PLANNING CONFIGURATION
+# =============================================================================
+planning:
+  # Modo de planificación: siempre usar agente Plan real
+  mode: real_agent
+  agent_name: Plan
+  
+  # Fallback si el agente Plan falla
+  fallback: inline
+  
+  # Timeout en milisegundos para la invocación del Plan
+  timeout_ms: 60000
+  
+  # Formato de respuesta esperado del Plan
+  response_format:
+    start_marker: "### WORKFLOW_START"
+    end_marker: "### WORKFLOW_END"
+    phase_marker: "#### Phase"
+    
+  # Campos requeridos por fase
+  required_phase_fields:
+    - domain
+    - orchestrator
+    - agents
+    - parallel
+    - depends_on
+    - success_criteria
+    
+  # Validación de workflow generado
+  validation:
+    max_phases_simple: 5
+    max_phases_complex: 10
+    require_valid_orchestrators: true
+    require_valid_agents: true
+    no_circular_dependencies: true
+
+# =============================================================================
+# DOMAIN DETECTION RULES
+# =============================================================================
+domains:
+  backend:
+    keywords:
+      - api
+      - rest
+      - graphql
+      - service
+      - controller
+      - repository
+      - database
+      - sql
+      - orm
+      - spring
+      - node
+      - express
+      - fastapi
+    file_patterns:
+      - "**/*Controller.*"
+      - "**/*Service.*"
+      - "**/*Repository.*"
+      - "**/api/**"
+      - "**/services/**"
+    technologies:
+      - java
+      - kotlin
+      - python
+      - nodejs
+      - go
+      
+  frontend:
+    keywords:
+      - ui
+      - component
+      - view
+      - react
+      - angular
+      - vue
+      - css
+      - html
+      - form
+      - button
+    file_patterns:
+      - "**/*.tsx"
+      - "**/*.jsx"
+      - "**/*.vue"
+      - "**/components/**"
+      - "**/pages/**"
+    technologies:
+      - react
+      - angular
+      - vue
+      - svelte
+      
+  security:
+    keywords:
+      - security
+      - authentication
+      - authorization
+      - owasp
+      - vulnerability
+      - cve
+      - injection
+      - xss
+      - csrf
+    file_patterns:
+      - "**/security/**"
+      - "**/auth/**"
+    indicators:
+      - auth_code_present
+      - crypto_usage
+      - input_validation
+      
+  architecture:
+    keywords:
+      - architecture
+      - design
+      - pattern
+      - microservices
+      - monolith
+      - ddd
+      - bounded context
+      - adr
+    file_patterns:
+      - "**/docs/architecture/**"
+      - "**/docs/adr/**"
+    indicators:
+      - multiple_modules
+      - complex_dependencies
+      
+  quality:
+    keywords:
+      - test
+      - quality
+      - qa
+      - coverage
+      - bug
+      - defect
+      - validation
+    file_patterns:
+      - "**/*.test.*"
+      - "**/*.spec.*"
+      - "**/test/**"
+      - "**/tests/**"
+    indicators:
+      - test_files_present
+      - ci_pipeline_exists
+      
+  migration:
+    keywords:
+      - migrate
+      - modernize
+      - legacy
+      - upgrade
+      - refactor
+      - transform
+    indicators:
+      - legacy_code_detected
+      - outdated_dependencies
+      - deprecated_patterns
+      
+  dotnet:
+    keywords:
+      - dotnet
+      - ".net"
+      - csharp
+      - "c#"
+      - aspnet
+      - entityframework
+      - blazor
+      - vb6
+    file_patterns:
+      - "**/*.cs"
+      - "**/*.vb"
+      - "**/*.csproj"
+      - "**/*.sln"
+    technologies:
+      - dotnet
+      - aspnetcore
+      - entityframework
+
+  data:
+    keywords:
+      - data
+      - datos
+      - analytics
+      - warehouse
+      - lake
+      - etl
+      - elt
+      - pipeline
+      - dashboard
+      - kpi
+      - estadística
+      - sql
+      - database
+    file_patterns:
+      - "**/*.sql"
+      - "**/data/**"
+      - "**/analytics/**"
+      - "**/etl/**"
+      - "**/warehouse/**"
+    technologies:
+      - sql
+      - python
+      - spark
+      - databricks
+      - snowflake
+      - bigquery
+
+# =============================================================================
+# ORCHESTRATOR DISPATCH TABLE (v2.1)
+# =============================================================================
+# Esta tabla es usada por paso3_EjecutarMejorado() para routing dinámico
+dispatch_table:
+  domain_to_orchestrator:
+    # Análisis y Assessment
+    analysis: Orchestrator_Analisis
+    analisis: Orchestrator_Analisis
+    backend: Orchestrator_Analisis
+    frontend: Orchestrator_Analisis
+    security: Orchestrator_Analisis
+    seguridad: Orchestrator_Analisis
+    assessment: Orchestrator_Analisis
+    rca: Orchestrator_Analisis
+    
+    # Arquitectura y Diseño
+    architecture: Orchestrator_Diseño
+    arquitectura: Orchestrator_Diseño
+    design: Orchestrator_Diseño
+    diseño: Orchestrator_Diseño
+    
+    # Desarrollo
+    development: Orchestrator_Desarrollo
+    desarrollo: Orchestrator_Desarrollo
+    coding: Orchestrator_Desarrollo
+    implementation: Orchestrator_Desarrollo
+    
+    # QA y Testing
+    testing: Orchestrator_QA
+    qa: Orchestrator_QA
+    quality: Orchestrator_QA
+    calidad: Orchestrator_QA
+    
+    # Migración
+    migration: Orchestrator_Migracion
+    migracion: Orchestrator_Migracion
+    modernization: Orchestrator_Migracion
+    legacy: Orchestrator_Migracion
+    
+    # Datos
+    data: Orchestrator_Datos
+    datos: Orchestrator_Datos
+    analytics: Orchestrator_Datos
+    database: Orchestrator_Datos
+    etl: Orchestrator_Datos
+    
+    # Soporte
+    support: Orchestrator_Soporte
+    soporte: Orchestrator_Soporte
+    resolution: Orchestrator_Soporte
+    deuda_tecnica: Orchestrator_Soporte
+    vulnerabilidad: Orchestrator_Soporte
+
+  orchestrator_agents:
+    Orchestrator_Analisis:
+      agents:
+        - Agent_Analisis_Funcional
+        - Agent_Analisis_BackEnd
+        - Agent_Analisis_Frontend
+        - Agent_Analisis_Seguridad
+        - Agent_Analisis_Monolito
+        - Agent_Analisis_NET
+        - Agent_Analisis_RCA
+        - Agent_Assessment_Aplicaciones
+        - Agent_Gestor_Proyectos
+      consolidation: unified_report
+      default_mode: parallel
+      bundles:
+        - bundles/analysis-core
+        - bundles/core-foundation
+        
+    Orchestrator_Diseño:
+      agents:
+        - Agent_Arquitecto_Aplicaciones
+        - Agent_Arquitecto_Backend
+        - Agent_Arquitecto_Frontend
+        - Agent_Arquitecto_CiberSeguridad
+        - Agent_Arquitecto_Datos
+      consolidation: architecture_artifacts
+      default_mode: sequential
+      bundles:
+        - bundles/architecture-design
+        - bundles/architecture-core
+        
+    Orchestrator_Desarrollo:
+      agents:
+        - Agent_Desarrollador_Backend
+        - Agent_Desarrollador_Frontend
+        - Agent_Desarrollador_NET
+        - Agent_Desarrollador_Mobile
+        - Agent_CodeReview
+        - Agent_DevOps
+      consolidation: code_artifacts
+      default_mode: parallel
+      bundles:
+        - bundles/development-core
+        
+    Orchestrator_QA:
+      agents:
+        - Agent_QA_TestPlan
+        - Agent_QA_Funcional
+        - Agent_QA_Backend
+        - Agent_QA_Frontend
+        - Agent_QA_Automatizador
+      consolidation: test_suite
+      default_mode: sequential
+      bundles:
+        - bundles/qa-testing
+        
+    Orchestrator_Migracion:
+      agents:
+        - Agent_Migracion_Backend
+        - Agent_Migracion_Frontend
+        - Agent_Migracion_NET
+        - Agent_Migracion_Cobol
+        - Agent_Resolutor_Deuda_Tecnica
+      consolidation: migration_artifacts
+      default_mode: sequential
+      bundles:
+        - bundles/migration-standard
+        - bundles/migration-core
+        
+    Orchestrator_Datos:
+      agents:
+        - Agent_Arquitecto_Datos
+        - Agent_Desarrollador_BD
+        - Agent_Analista_Datos
+      consolidation: data_artifacts
+      default_mode: parallel
+      bundles:
+        - bundles/data-analytics
+        - bundles/database-development
+        - bundles/data-architecture
+        
+    Orchestrator_Soporte:
+      agents:
+        - Agent_Resolutor_Deuda_Tecnica
+        - Agent_Resolutor_Vulnerabilidades
+        - Agent_Analisis_RCA
+      consolidation: resolution_report
+      default_mode: sequential
+      bundles:
+        - bundles/resolution-core
+        - bundles/core-foundation
+
+# =============================================================================
+# ORCHESTRATOR SELECTION RULES
+# =============================================================================
+orchestrator_selection:
+  # Selección por dominio principal
+  by_primary_domain:
+    analysis: Orchestrator_Analisis
+    assessment: Orchestrator_Analisis
+    rca: Orchestrator_Analisis
+    
+    development: Orchestrator_Desarrollo
+    architecture: Orchestrator_Diseño
+    implementation: Orchestrator_Desarrollo
+    
+    quality: Orchestrator_QA
+    testing: Orchestrator_QA
+    
+    migration: Orchestrator_Migracion
+    modernization: Orchestrator_Migracion
+    
+    data: Orchestrator_Datos
+    analytics: Orchestrator_Datos
+    database: Orchestrator_Datos
+    
+  # Selección por tipo de tarea
+  by_task_type:
+    analyze:
+      orchestrator: Orchestrator_Analisis
+      templates: [comprehensive-analysis, security-audit]
+      
+    develop:
+      orchestrator: Orchestrator_Desarrollo
+      templates: [feature-development, api-development]
+    
+    data:
+      orchestrator: Orchestrator_Datos
+      templates: [data-architecture-design, data-pipeline, analytics-dashboard]
+      
+    test:
+      orchestrator: Orchestrator_QA
+      templates: [full-qa-cycle, regression-testing]
+      
+    migrate:
+      orchestrator: Orchestrator_Migracion
+      templates: [monolith-to-microservices, dotnet-modernization]
+      
+  # Escalamiento
+  escalation:
+    from_single_to_multi:
+      triggers:
+        - "cross_domain_dependency_detected"
+        - "complexity_increased_at_runtime"
+      action: activate_orchestrator
+      
+    between_orchestrators:
+      triggers:
+        - "phase_requires_different_domain"
+        - "handoff_defined_in_workflow"
+      action: handoff_to_target_orchestrator
+
+# =============================================================================
+# AGENT COORDINATION RULES
+# =============================================================================
+coordination:
+  # Patrones de coordinación
+  patterns:
+    hierarchical:
+      description: "Orquestador central coordina agentes"
+      use_when:
+        - "control estricto requerido"
+        - "resultados deben consolidarse"
+        - "dependencias complejas"
+      characteristics:
+        - single_orchestrator
+        - agents_report_to_orchestrator
+        - centralized_consolidation
+        
+    flat:
+      description: "Agentes colaboran peer-to-peer"
+      use_when:
+        - "tareas independientes"
+        - "creatividad requerida"
+        - "sin dependencias"
+      characteristics:
+        - no_central_orchestrator
+        - agents_communicate_directly
+        - distributed_consolidation
+        
+    hybrid:
+      description: "Combinación de jerárquico y plano"
+      use_when:
+        - "algunas fases independientes"
+        - "algunas fases con dependencias"
+        - "optimización de tiempo"
+      characteristics:
+        - orchestrator_for_coordination
+        - parallel_phases_flat
+        - sequential_phases_hierarchical
+
+  # Reglas de asignación de agentes
+  assignment:
+    priority_factors:
+      - domain_match: 0.4
+      - skill_coverage: 0.3
+      - availability: 0.2
+      - past_performance: 0.1
+      
+    fallback_rules:
+      primary_unavailable:
+        - use_alternate_with_similar_skills
+        - expand_search_to_related_domains
+        - escalate_to_human
+        
+    load_balancing:
+      max_concurrent_tasks_per_agent: 1
+      prefer_idle_agents: true
+
+  # Comunicación
+  communication:
+    message_priority:
+      critical: 
+        types: [ABORT, ERROR_REPORT]
+        delivery: immediate
+        requires_ack: true
+        
+      high:
+        types: [TASK_ASSIGNMENT, CHECKPOINT]
+        delivery: immediate
+        requires_ack: true
+        
+      normal:
+        types: [TASK_RESULT, CONTEXT_UPDATE, PROGRESS]
+        delivery: queued
+        requires_ack: true
+        
+      low:
+        types: [CONTEXT_QUERY]
+        delivery: queued
+        requires_ack: false
+        
+    timeouts:
+      ack: 30s
+      task_result: 300s
+      handoff: 60s
+
+# =============================================================================
+# RESOURCE LIMITS
+# =============================================================================
+resource_limits:
+  # Token budget configuration
+  token_budget:
+    context_window: 200000        # Claude Sonnet 4.5 context
+    instruction_ratio: 0.30       # 30% for instructions, 70% for content
+    max_instruction_budget: 12000 # Max tokens per agent instruction set
+    min_instruction_budget: 1000  # Minimum guaranteed instruction budget
+
+  # Skill loading caps
+  skill_caps:
+    max_skills_per_agent: 3       # Max skills loaded per agent execution
+    max_skill_content_tokens: 4000 # Max tokens per skill content
+    max_total_skill_tokens: 10000  # Max combined skill tokens per agent
+
+  # Bundle loading caps
+  bundle_caps:
+    max_bundles_per_phase: 6      # Max bundles loaded per phase
+    max_agent_bundles: 4          # Max bundles per individual agent
+
+# =============================================================================
+# EXECUTION RULES
+# =============================================================================
+execution:
+  # Ejecución paralela
+  parallel:
+    max_concurrent_agents: 5
+    synchronization_points:
+      - phase_completion
+      - checkpoint
+    barrier_timeout: 600s
+    
+  # Ejecución secuencial
+  sequential:
+    pass_context: true
+    accumulate_results: true
+    stop_on_failure: true
+    
+  # Timeouts
+  timeouts:
+    phase_default: 300s
+    phase_max: 1800s
+    workflow_default: 3600s
+    workflow_max: 7200s
+    
+  # Retries
+  retry_policy:
+    default:
+      max_attempts: 3
+      backoff: exponential
+      initial_delay: 5s
+      max_delay: 60s
+      
+    for_transient_errors:
+      max_attempts: 5
+      backoff: linear
+      delay: 10s
+      
+    for_resource_errors:
+      max_attempts: 2
+      wait_before_retry: 30s
+
+# =============================================================================
+# CONSOLIDATION RULES
+# =============================================================================
+consolidation:
+  # Reglas de agregación
+  aggregation:
+    findings:
+      strategy: merge_and_deduplicate
+      deduplication_key: [location, type, severity]
+      priority_order: [critical, high, medium, low]
+      
+    artifacts:
+      strategy: collect_all
+      organize_by: phase
+      
+    metrics:
+      strategy: aggregate
+      operations:
+        count: sum
+        percentage: average
+        duration: sum
+        
+    recommendations:
+      strategy: prioritize_and_merge
+      limit: 20
+      
+  # Formato de salida
+  output:
+    formats:
+      - markdown
+      - json
+      - html
+      
+    sections:
+      - executive_summary
+      - findings_by_severity
+      - findings_by_domain
+      - cross_domain_insights
+      - action_items
+      - artifacts
+      - metrics
+      
+    file_naming:
+      pattern: "{type}-{date}-{workflow_id}"
+      date_format: "YYYY-MM-DD"
+
+# =============================================================================
+# OUTPUT GENERATION RULES
+# =============================================================================
+output_generation:
+  # Regla principal: SIEMPRE crear archivos físicos
+  mandatory_file_creation: true
+  
+  # Documentos (análisis, planificaciones, reportes)
+  documents:
+    default_format: markdown  # Por defecto .md
+    always_create_file: true  # SIEMPRE crear archivo físico
+    
+    # Solo cambiar formato si hay plantilla explícita
+    alternative_formats:
+      excel:
+        triggers:
+          - "plantilla excel"
+          - "formato xlsx"
+          - "spreadsheet"
+        extension: ".xlsx"
+      word:
+        triggers:
+          - "plantilla word"
+          - "formato docx"
+          - "documento word"
+        extension: ".docx"
+      powerpoint:
+        triggers:
+          - "plantilla ppt"
+          - "formato pptx"
+          - "presentación"
+        extension: ".pptx"
+      pdf:
+        triggers:
+          - "plantilla pdf"
+          - "formato pdf"
+          - "exportar pdf"
+        extension: ".pdf"
+    
+    # Tipos de documentos y sus ubicaciones
+    document_types:
+      analysis:
+        path_pattern: "docs/analysis/{name}.md"
+        examples:
+          - analisis de código
+          - analisis de arquitectura
+          - inventario
+          - dependencias
+      planning:
+        path_pattern: "docs/planning/{name}.md"
+        examples:
+          - plan de migración
+          - roadmap
+          - cronograma
+          - planificación
+      reports:
+        path_pattern: "docs/reports/{name}.md"
+        examples:
+          - reporte de calidad
+          - informe ejecutivo
+          - assessment
+          - evaluación
+      proposals:
+        path_pattern: "docs/proposals/{name}.md"
+        examples:
+          - propuesta técnica
+          - RFC
+          - ADR
+      design:
+        path_pattern: "docs/design/{name}.md"
+        examples:
+          - diseño de arquitectura
+          - especificación API
+          - modelo de datos
+
+  # Código fuente
+  code:
+    always_create_file: true  # SIEMPRE crear archivo físico
+    never_show_only: true     # NUNCA solo mostrar sin crear
+    
+    # Reglas de creación
+    rules:
+      - "SIEMPRE usar create_file para código nuevo"
+      - "SIEMPRE usar replace_string_in_file para modificaciones"
+      - "NUNCA mostrar código sin crear archivo"
+      - "SIEMPRE validar sintaxis antes de crear"
+      - "SIEMPRE incluir comentarios/docstrings apropiados"
+    
+    # Estructura por tipo de proyecto
+    project_structures:
+      dotnet:
+        src_pattern: "src/{project}/{file}"
+        test_pattern: "tests/{project}.Tests/{file}"
+      python:
+        src_pattern: "src/{module}/{file}"
+        test_pattern: "tests/{file}"
+      javascript:
+        src_pattern: "src/{module}/{file}"
+        test_pattern: "__tests__/{file}"
+      java:
+        src_pattern: "src/main/java/{package}/{file}"
+        test_pattern: "src/test/java/{package}/{file}"
+
+  # Configuraciones y scripts
+  configs:
+    always_create_file: true
+    formats:
+      - yaml
+      - json
+      - toml
+      - env
+
+  # Diagramas
+  diagrams:
+    default_format: mermaid_in_markdown
+    path_pattern: "docs/diagrams/{name}.md"
+    always_create_file: true
+
+# =============================================================================
+# TRACEABILITY
+# =============================================================================
+traceability:
+  enabled: true
+  output_dir: "output"
+  filename_pattern: "trace-{workflow_id}.md"
+  auto_persist: true                # Automatically save trace report to file
+  include_in_deliverable: true      # Include trace summary in final deliverable
+  
+  # What to trace
+  capture:
+    domain_detection: true
+    complexity_estimation: true
+    risk_identification: true
+    bundle_loading: true
+    skill_activation: true
+    agent_execution: true
+    quality_gate: true
+    plan_delegation: true
+  
+  # Report format
+  report:
+    include_component_inventory: true
+    include_phase_details: true
+    include_traceability_matrix: true
+    include_quality_score: true
+    max_entries_per_phase: 50
+
+# =============================================================================
+# QUALITY GATES
+# =============================================================================
+quality_gates:
+  analysis:
+    completeness:
+      minimum: 80%
+    coverage:
+      minimum: 90%
+      
+  development:
+    test_coverage:
+      minimum: 80%
+    code_review:
+      required: true
+      
+  qa:
+    unit_test_pass_rate:
+      minimum: 95%
+    integration_test_pass_rate:
+      minimum: 90%
+    critical_defects:
+      maximum: 0
+      
+  migration:
+    functional_parity:
+      minimum: 98%
+    regression_tests:
+      minimum: 90%
+
+# =============================================================================
+# ERROR HANDLING RULES
+# =============================================================================
+error_handling:
+  by_error_type:
+    transient:
+      examples: [network_timeout, rate_limit]
+      action: retry_with_backoff
+      
+    resource:
+      examples: [file_not_found, permission_denied]
+      action: report_and_skip
+      
+    logic:
+      examples: [validation_failed, invalid_input]
+      action: report_and_escalate
+      
+    critical:
+      examples: [agent_crash, data_corruption]
+      action: abort_and_escalate
+      
+  escalation:
+    to_orchestrator:
+      conditions:
+        - "agent cannot recover"
+        - "human decision needed"
+        - "cross-agent coordination needed"
+        
+    to_human:
+      conditions:
+        - "orchestrator cannot resolve"
+        - "critical business decision"
+        - "security incident"

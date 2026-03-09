@@ -219,6 +219,20 @@ Input: "Necesitamos un flujo que reciba pedidos de la cola PEDIDOS_IN,
 
 ---
 
+## 📤 Archivo de Salida
+
+> ⚠️ **OBLIGATORIO**: Crear el archivo físico con `create_file` / `write_file`. No solo mostrar en el chat.
+
+```
+output/{HU_ID}/00_hu_backlog.md
+```
+
+- `{HU_ID}`: ID de la primera HU generada (ej: `HU-IIB-ACE-01`) o el ID raíz del proyecto
+- Crear el directorio `output/{HU_ID}/` si no existe antes de escribir el archivo
+- El archivo debe contener **todas las HUs generadas** en el formato definido en `## 📄 Formato de Historia de Usuario`
+
+---
+
 ## ✅ Checklist de Calidad
 
 Antes de entregar el backlog al orquestador:

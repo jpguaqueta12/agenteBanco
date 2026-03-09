@@ -315,6 +315,19 @@ EOF
 
 ---
 
+## 📤 Archivo de Salida
+
+> ⚠️ **OBLIGATORIO**: Crear el archivo físico con `create_file` / `write_file`. No solo mostrar en el chat.
+
+```
+output/{HU_ID}/04_pruebas.md
+```
+
+- `{HU_ID}`: ID de la HU en curso (ej: `HU-IIB-ACE-05`)
+- El directorio `output/{HU_ID}/` ya debe existir (creado en fases anteriores)
+
+---
+
 ## ✅ Checklist de Validación
 
 - [ ] **CP camino feliz**: HTTP 200 + body correcto + mensaje en OUTPUT_QUEUE + registro AUDIT

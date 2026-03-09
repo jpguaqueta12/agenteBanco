@@ -253,6 +253,19 @@ iib_ace_analysis:
 
 ---
 
+## 📤 Archivo de Salida
+
+> ⚠️ **OBLIGATORIO**: Crear el archivo físico con `create_file` / `write_file`. No solo mostrar en el chat.
+
+```
+output/{HU_ID}/01_analisis.md
+```
+
+- `{HU_ID}`: ID de la HU en curso (ej: `HU-IIB-ACE-05`)
+- Crear el directorio `output/{HU_ID}/` si no existe antes de escribir el archivo
+
+---
+
 ## ✅ Checklist de Análisis
 
 Antes de entregar resultados al orquestador:

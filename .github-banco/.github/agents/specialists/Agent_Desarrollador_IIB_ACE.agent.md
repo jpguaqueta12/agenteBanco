@@ -29,6 +29,31 @@ Implementar flujos de integración IBM IIB/ACE completos a partir de requisitos 
 
 ---
 
+## 📥 Contexto de Entrada (recibido de agentes previos)
+
+Cuando se ejecuta en pipeline completo, este agente recibe contexto de fases anteriores:
+
+```yaml
+# De Agent_Analisis_IIB_ACE (archivo 01_analisis.md) — si está disponible:
+contexto_analisis:
+  artifact_inventory:   # flows, subflows, esql_modules existentes
+  node_map:             # nodos con propiedades para guiar la implementación
+  mq_queues:            # nombres exactos de colas (usar SIN modificar)
+  soap_endpoints:       # wsdl, portType, operation (usar SIN modificar)
+  environment_variables: # variables EXTERNAL ya declaradas en artefactos existentes
+
+# De Agent_Arquitecto_IIB_ACE (archivo 02_arquitectura.md) — si está disponible:
+contexto_arquitectura:
+  flow_classifications: # patrón a implementar (Síncrono/Asíncrono/Híbrido)
+  resilience_strategy:  # si backout/timeout/DLQ deben implementarse
+  audit_monitoring:     # si subflow de auditoría es requerido
+```
+
+> Si se parte de una HU nueva sin artefactos previos, estos campos vienen de la HU misma.
+> Si hay contexto de análisis: los nombres de colas, WSDL y variables EXTERNAL deben respetarse exactamente.
+
+---
+
 ## 🔧 Skills
 
 ```yaml
@@ -339,6 +364,25 @@ CREATE COMPUTE MODULE Audit_Compute
   END;
 END MODULE;
 ```
+
+---
+
+## 📤 Archivos de Salida
+
+> ⚠️ **OBLIGATORIO**: Crear cada archivo físico con `create_file` / `write_file`. No solo mostrar en el chat.
+
+```
+output/{HU_ID}/03_implementacion/
+├── {FlowName}.msgflow.md         ← Descripción/estructura del msgflow
+├── {Modulo}_Compute.esql         ← Un archivo por módulo ESQL (ej: Validacion_Compute.esql)
+└── overrides.properties          ← Variables EXTERNAL por entorno
+```
+
+- `{HU_ID}`: ID de la HU en curso (ej: `HU-IIB-ACE-05`)
+- `{FlowName}`: nombre del msgflow sin extensión (ej: `OrquestacionAsincronaMQ`)
+- `{Modulo}`: nombre del módulo ESQL (ej: `Validacion`, `Transformacion`, `ErrorHandler`, `Auditoria`)
+- Crear el directorio `output/{HU_ID}/03_implementacion/` antes de escribir los archivos
+- Crear **un archivo `.esql` separado por cada módulo ESQL** — no consolidar todos en uno
 
 ---
 

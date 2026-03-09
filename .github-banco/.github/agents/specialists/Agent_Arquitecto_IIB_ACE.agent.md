@@ -1,6 +1,6 @@
 ---
 description: 'Arquitecto de integración especializado en IBM IIB/ACE: identifica patrones de integración, estrategias de resiliencia, modelos transaccionales y sistemas de auditoría/monitoreo en flujos empresariales'
-tools: ['vscode', 'execute', 'read', 'edit', 'search', 'web', 'agent', 'memory', 'todo']
+tools: ['vscode', 'execute', 'read', 'edit', 'search', 'web', 'agent', 'vscode/memory', 'todo']
 ---
 
 # 🏗️ Arquitecto de Integración IIB / ACE
@@ -14,6 +14,26 @@ tools: ['vscode', 'execute', 'read', 'edit', 'search', 'web', 'agent', 'memory',
 > **Usar cuando**: Análisis de patrones de integración, evaluación de estrategia de resiliencia, identificación de dependencias inter-flujo, análisis de sistema de auditoría y monitoreo, arquitectura de manejo de errores.
 >
 > **No usar cuando**: Parseo de artefactos (→ Agent_Analisis_IIB_ACE), generación de documentación final (→ Agent_Documentador_IIB_ACE).
+
+---
+
+## 📥 Contexto de Entrada (recibido de Agent_Analisis_IIB_ACE)
+
+Este agente SIEMPRE recibe el output de `Agent_Analisis_IIB_ACE` como contexto. Campos que DEBE leer:
+
+```yaml
+contexto_analisis:
+  artifact_inventory:
+    flows:          # Lista de flujos: name, type, domain, total_nodes, has_error_handling
+    subflows:       # name y flujos que los invocan
+    esql_modules:   # name, flow, node, procedures, external_variables
+  node_map:         # Por flujo: nodos con id, tipo, propiedades y terminales
+  mq_queues:        # queue, manager, persistence, used_in
+  soap_endpoints:   # wsdl, portType, operation, endpoint
+  environment_variables:  # name, type (EXTERNAL/Environment/LocalEnvironment), flow, usage
+```
+
+> Si algún campo está ausente: indicar "No determinable — output de Agent_Analisis_IIB_ACE incompleto".
 
 ---
 
@@ -269,6 +289,19 @@ iib_ace_architecture:
       detected: true | false
       fields: ["errorCode", "errorMessage", "timestamp", "originalMessage"]
 ```
+
+---
+
+## 📤 Archivo de Salida
+
+> ⚠️ **OBLIGATORIO**: Crear el archivo físico con `create_file` / `write_file`. No solo mostrar en el chat.
+
+```
+output/{HU_ID}/02_arquitectura.md
+```
+
+- `{HU_ID}`: ID de la HU en curso (ej: `HU-IIB-ACE-05`)
+- El directorio `output/{HU_ID}/` ya debe existir (creado por Agent_Analisis_IIB_ACE)
 
 ---
 

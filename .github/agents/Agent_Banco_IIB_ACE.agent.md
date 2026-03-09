@@ -42,9 +42,12 @@ const entryPoint = await read_file(
 
 | Fase | Agente |
 |------|--------|
+| -1 — GitHub Context Discovery | `Agent_RepoContext_IIB_ACE` |
 | 0 — Generación Automática de HUs | `Agent_GeneradorHU_IIB_ACE` |
 | 1 — Análisis de Artefactos | `Agent_Analisis_IIB_ACE` |
 | 2 — Diagramas de Arquitectura | `Agent_Arquitecto_IIB_ACE` |
 | 3 — Generación de Código | `Agent_Desarrollador_IIB_ACE` |
 | 4 — Diseño de Pruebas / Pruebas Unitarias | `Agent_QA_IIB_ACE` |
 | 5 — Documentación | `Agent_Documentador_IIB_ACE` |
+
+> **Fase -1 (GitHub Context)**: Verifica autenticación GitHub (`gh auth status`). Si autenticado, descubre repositorios IIB/ACE en la organización y extrae artefactos similares como contexto. Si no autenticado, solicita `gh auth login` y continúa sin contexto GitHub.
